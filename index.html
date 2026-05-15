@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ruler Calculator</title>
+
+<style>
+    body{
+        font-family: Arial, sans-serif;
+        background:#1e1e1e;
+        color:white;
+        padding:20px;
+    }
+
+    .tabs{
+        display:flex;
+        gap:10px;
+        margin-bottom:20px;
+    }
+
+    button{
+        padding:10px 20px;
+        border:none;
+        cursor:pointer;
+        border-radius:8px;
+        font-size:16px;
+    }
+
+    .active{
+        background:#4caf50;
+        color:white;
+    }
+
+    .tab{
+        display:none;
+        background:#2b2b2b;
+        padding:20px;
+        border-radius:12px;
+        max-width:500px;
+    }
+
+    .tab.active-tab{
+        display:block;
+    }
+
+    input{
+        width:100%;
+        padding:10px;
+        margin-top:10px;
+        margin-bottom:15px;
+        border-radius:8px;
+        border:none;
+        font-size:16px;
+    }
+
+    .result{
+        margin-top:15px;
+        background:#111;
+        padding:15px;
+        border-radius:10px;
+        line-height:1.8;
+    }
+
+    h2{
+        margin-top:0;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="tabs">
+    <button class="active" onclick="openTab(1,this)">Handle Center</button>
+    <button onclick="openTab(2,this)">Loop Positions</button>
+</div>
+
+<!-- PROGRAM 1 -->
+<div id="tab1" class="tab active-tab">
+    <h2>Handle Center Calculator</h2>
+
+    <label>Ruler Length (cm)</label>
+    <input type="number" id="lineLength" placeholder="Example: 200">
+
+    <label>Handle Length (cm)</label>
+    <input type="number" id="handleLength" placeholder="Example: 20">
+
+    <button onclick="calcCenter()">Calculate</button>
+
+    <div class="result" id="result1"></div>
+</div>
+
+<!-- PROGRAM 2 -->
+<div id="tab2" class="tab">
+    <h2>Loop Distribution Calculator</h2>
+
+    <label>Ruler Length (cm)</label>
+    <input type="number" id="rulerLength" placeholder="Example: 200">
+
+    <label>Number of Loops</label>
+    <input type="number" id="loopsCount" placeholder="Example: 5">
+
+    <button onclick="calcLoops()">Calculate</button>
+
+    <div class="result" id="result2"></div>
+</div>
+
+<script>
+
+function openTab(tabNumber, btn){
+
+    document.querySelectorAll('.tab').forEach(tab=>{
+        tab.classList.remove('active-tab');
+    });
+
+    document.querySelectorAll('.tabs button').forEach(button=>{
+        button.classList.remove('active');
+    });
+
+    document.getElementById('tab'+tabNumber).classList.add('active-tab');
+    btn.classList.add('active');
+}
+
+function calcCenter(){
+
+    const line = parseFloat(document.getElementById('lineLength').value);
+    const handle = parseFloat(document.getElementById('handleLength').value);
+
+    if(!line || !handle){
+        alert("Please enter values");
+        return;
+    }
+
+    const start = (line - handle) / 2;
+    const end = start + handle;
+
+    document.getElementById('result1').innerHTML = `
+        Handle start position: <b>${start.toFixed(3)} cm</b><br>
+        Handle end position: <b>${end.toFixed(3)} cm</b>
+    `;
+}
+
+function calcLoops(){
+
+    const length = parseFloat(document.getElementById('rulerLength').value);
+    const count = parseInt(document.getElementById('loopsCount').value);
+
+    if(!length || !count || count < 2){
+        alert("Enter valid values (minimum 2 loops)");
+        return;
+    }
+
+    const margin = 10;
+
+    const workArea = length - (margin * 2);
+
+    const distance = workArea / (count - 1);
+
+    let html = `
+        Working area: <b>${workArea.toFixed(3)} cm</b><br><br>
+    `;
+
+    for(let i=0; i<count; i++){
+
+        const position = margin + (distance * i);
+
+        html += `
+            Loop ${i+1}: <b>${position.toFixed(3)} cm</b><br>
+        `;
+    }
+
+    document.getElementById('result2').innerHTML = html;
+}
+
+</script>
+
+</body>
+</html>
